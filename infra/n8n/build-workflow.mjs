@@ -213,6 +213,14 @@ code('Router', function () {
 
   const u = $input.first().json.body || {};
   const out = (o) => [{ json: o }];
+  // Pertanyaan yang dijawab dengan MEMBALAS pesan; teks pembukanya dipakai untuk mengenali balasan.
+  const ASK = {
+    ask_rm_new: { head: '✨ Roadmap baru', text: 'Balas pesan ini dengan fokus kata kunci roadmap-nya, mis. "limbah B3 Gresik" atau "AMDAL kawasan industri".', ph: 'Fokus roadmap…' },
+    ask_rm_add: { head: '➕ Tambah rencana', text: 'Balas pesan ini dengan judul artikelnya.\nKata kunci & sudut bahasan opsional, pisahkan dengan |\nContoh: Cara Mengurus SLO IPAL | slo ipal | langkah praktis untuk pabrik', ph: 'Judul | kata kunci | sudut' },
+    ask_draft: { head: '📝 Artikel baru', text: 'Balas pesan ini (atau ketik saja) ide atau poin-poin artikelnya. Contoh:\n"Kapan usaha butuh UKL-UPL vs SPPL. Sasar pemilik pabrik kecil."', ph: 'Ide atau poin artikel…' },
+  };
+  const ask = (a, chatId, extra = {}) =>
+    out({ action: 'reply', chatId, text: `${ASK[a].head}\n\n${ASK[a].text}`, markup: { force_reply: true, input_field_placeholder: ASK[a].ph }, ...extra });
 
   if (u.callback_query) {
     const cq = u.callback_query;
@@ -222,6 +230,12 @@ code('Router', function () {
       return out({ action: 'reply', chatId, text: `⛔ Akun ini belum diizinkan memakai bot ERI.\nID Telegram kamu: ${userId}` });
     }
     const [cmd, draftId] = String(cq.data || '').split(':');
+    // Tombol di bawah daftar roadmap: menu:write | menu:new | menu:add (tanpa messageId → tombol daftar tetap ada).
+    if (cmd === 'menu') {
+      if (draftId === 'write') return out({ action: 'rm_write', chatId, callbackId: cq.id, planId: null });
+      const a = { new: 'ask_rm_new', add: 'ask_rm_add' }[draftId];
+      return a ? ask(a, chatId, { callbackId: cq.id }) : [];
+    }
     // Tombol roadmap: rm:<id> (detail), rmw/rmp/rms/rmd:<id>, rmok/rmre/rmx:<idAwal>-<idAkhir> (usulan AI).
     const RM = { rm: 'rm_detail', rmw: 'rm_write', rmp: 'rm_prio', rms: 'rm_skip', rmd: 'rm_delete', rmok: 'rm_save', rmre: 'rm_redo', rmx: 'rm_discard' };
     if (RM[cmd]) {
@@ -256,37 +270,59 @@ code('Router', function () {
   }
 
   const text = String(m.text || '').trim();
+  // Keyboard menu tetap di bawah kolom ketik (muncul lewat ❓ Bantuan / /start).
+  const MENU = {
+    '🗺 Roadmap': 'rm_list', '✍️ Tulis prioritas': 'rm_write',
+    '📝 Artikel baru': 'ask_draft', '➕ Tambah rencana': 'ask_rm_add',
+    '✨ Roadmap baru': 'ask_rm_new', '❓ Bantuan': 'help',
+  };
+  const keyboard = {
+    keyboard: [
+      [{ text: '🗺 Roadmap' }, { text: '✍️ Tulis prioritas' }],
+      [{ text: '📝 Artikel baru' }, { text: '➕ Tambah rencana' }],
+      [{ text: '✨ Roadmap baru' }, { text: '❓ Bantuan' }],
+    ],
+    resize_keyboard: true, is_persistent: true, input_field_placeholder: 'Ketik ide artikel atau pilih menu…',
+  };
   const help =
     '🌿 Bot Artikel ERI\n\n' +
-    '✍️ Kirim ide atau poin-poin artikel dalam satu pesan teks. Contoh:\n' +
-    '"Kapan usaha butuh UKL-UPL vs SPPL. Sasar pemilik pabrik kecil."\n' +
-    'Bot menyusun draft (Indonesia + English) dengan tombol Publish / Revisi / Batal.\n\n' +
-    '🗺 Roadmap artikel:\n' +
-    '/roadmap — lihat roadmap & pilih artikel yang mau ditulis\n' +
-    '/tulis — tulis rencana prioritas teratas (/tulis 7 = rencana #7)\n' +
-    '/roadmapbaru <fokus> — AI mengusulkan 8 judul baru, mis. /roadmapbaru limbah B3 Gresik\n' +
-    '/tambah judul | kata kunci | sudut — tambah satu rencana manual\n\n' +
+    'Pakai tombol menu di bawah kolom ketik:\n' +
+    '🗺 Roadmap — lihat roadmap & pilih artikel yang mau ditulis\n' +
+    '✍️ Tulis prioritas — tulis rencana prioritas teratas\n' +
+    '📝 Artikel baru — tulis artikel dari ide sendiri\n' +
+    '➕ Tambah rencana — tambah satu judul ke roadmap\n' +
+    '✨ Roadmap baru — AI mengusulkan 8 judul dengan fokus baru\n\n' +
+    '✍️ Ide artikel juga bisa langsung diketik, mis.:\n' +
+    '"Kapan usaha butuh UKL-UPL vs SPPL. Sasar pemilik pabrik kecil."\n\n' +
+    'Perintah ketik (opsional): /roadmap · /tulis 7 · /roadmapbaru limbah B3 Gresik · /tambah judul | kata kunci | sudut\n\n' +
     `ID Telegram kamu: ${userId}`;
+  const addPlan = (s) => {
+    const [title, keyword, angle] = s.split('|').map((x) => x.trim());
+    return out({ action: 'rm_add', chatId, title: title.slice(0, 200), keyword: (keyword || '').toLowerCase().slice(0, 100), angle: (angle || '').slice(0, 500) });
+  };
+  const newRoadmap = (s) => out({ action: 'rm_new', chatId, focus: s.replace(/\s+/g, ' ').slice(0, 60) });
+
+  const menu = MENU[text];
+  if (menu === 'help') return out({ action: 'reply', chatId, text: help, markup: keyboard });
+  if (menu === 'rm_list') return out({ action: 'rm_list', chatId });
+  if (menu === 'rm_write') return out({ action: 'rm_write', chatId, planId: null });
+  if (menu) return ask(menu, chatId);
+
   const command = text.match(/^\/([A-Za-z_]+)(?:@\w+)?\s*([\s\S]*)$/);
   if (command) {
     const c = command[1].toLowerCase();
     const arg = command[2].trim();
     if (c === 'roadmap') return out({ action: 'rm_list', chatId });
     if (c === 'tulis') return out({ action: 'rm_write', chatId, planId: parseInt(arg.replace(/^#/, ''), 10) || null });
-    if (c === 'roadmapbaru') {
-      if (!arg) return out({ action: 'reply', chatId, text: 'Tulis fokus roadmap-nya. Contoh:\n/roadmapbaru limbah B3 Gresik' });
-      return out({ action: 'rm_new', chatId, focus: arg.replace(/\s+/g, ' ').slice(0, 60) });
-    }
-    if (c === 'tambah') {
-      const [title, keyword, angle] = arg.split('|').map((s) => s.trim());
-      if (!title) return out({ action: 'reply', chatId, text: 'Format: /tambah judul | kata kunci | sudut (kata kunci & sudut opsional)\nContoh:\n/tambah Cara Mengurus SLO IPAL | slo ipal | langkah praktis untuk pabrik' });
-      return out({ action: 'rm_add', chatId, title: title.slice(0, 200), keyword: (keyword || '').toLowerCase().slice(0, 100), angle: (angle || '').slice(0, 500) });
-    }
-    return out({ action: 'reply', chatId, text: help });
+    if (c === 'roadmapbaru') return arg ? newRoadmap(arg) : ask('ask_rm_new', chatId);
+    if (c === 'tambah') return arg.split('|')[0].trim() ? addPlan(arg) : ask('ask_rm_add', chatId);
+    return out({ action: 'reply', chatId, text: help, markup: keyboard });
   }
-  if (!text || text.startsWith('/')) return out({ action: 'reply', chatId, text: help });
+  if (!text || text.startsWith('/')) return out({ action: 'reply', chatId, text: help, markup: keyboard });
 
   const replied = String(m.reply_to_message?.text || '');
+  if (replied.startsWith(ASK.ask_rm_new.head)) return newRoadmap(text);
+  if (replied.startsWith(ASK.ask_rm_add.head)) return addPlan(text);
   const ref = replied.match(/ID draft: ([0-9a-f-]{36})/);
   if (ref) return out({ action: 'revise', chatId, draftId: ref[1], feedback: text });
 
@@ -302,8 +338,12 @@ const branch = (name, actions, pos) => {
 
 // ── 2. Balasan sederhana (bantuan / ditolak) ─────────────────────────────
 branch('▶ Balasan', ['reply'], [480, 1500]);
-tg('Telegram: balas', 'sendMessage', '={{ JSON.stringify({ chat_id: $json.chatId, text: $json.text }) }}', [720, 1500]);
+tg('Telegram: balas', 'sendMessage', '={{ JSON.stringify(Object.assign({ chat_id: $json.chatId, text: $json.text }, $json.markup ? { reply_markup: $json.markup } : {})) }}', [720, 1500]);
 link('▶ Balasan', 'Telegram: balas');
+// Balasan dari tombol inline (menu:new / menu:add) → hentikan ikon loading tombolnya.
+filterNode('↳ dari tombol', 'i.json.callbackId', [720, 1380]);
+tg('Telegram: jawab tombol menu', 'answerCallbackQuery', '={{ JSON.stringify({ callback_query_id: $json.callbackId }) }}', [960, 1380], true);
+link('▶ Balasan', '↳ dari tombol', 'Telegram: jawab tombol menu');
 
 // ── Fungsi bersama ─────────────────────────────────────────────────────────
 // Langkah 1: minta artikel Indonesia (4 tag).
@@ -850,7 +890,8 @@ function roadmapList() {
   const reply = (text, extra = {}) => [{ json: { body: { chat_id: chatId, text, ...extra } } }];
   if (r.error) return reply('⚠️ Roadmap belum bisa dibaca dari CMS: ' + String(r.error.message || JSON.stringify(r.error)).slice(0, 200));
   const items = r.data || [];
-  if (!items.length) return reply('🗺 Roadmap masih kosong.\n\nBuat dengan /roadmapbaru <fokus>, mis. /roadmapbaru limbah B3 Gresik — atau tambah satu dengan /tambah judul | kata kunci.');
+  const more = [{ text: '✨ Roadmap baru', callback_data: 'menu:new' }, { text: '➕ Tambah', callback_data: 'menu:add' }];
+  if (!items.length) return reply('🗺 Roadmap masih kosong.\n\nMinta AI mengusulkan judul (✨ Roadmap baru) atau tambah satu judul sendiri (➕ Tambah).', { reply_markup: { inline_keyboard: [more] } });
 
   const prio = (a, b) => (a.sort ?? 1e9) - (b.sort ?? 1e9) || a.id - b.id;
   const groups = new Map();
@@ -880,8 +921,8 @@ function roadmapList() {
       }
       for (const p of ps.filter((p) => p.status === 'dilewati')) t += `⏭ #${p.id} ${esc(cut(p.title, w))}\n`;
     }
-    t += '\n' + (todo.length ? `Prioritas teratas: <b>#${todo[0].id}</b> → /tulis\n` : '') +
-      'Ketuk tombol di bawah untuk menulis atau memprioritaskan.\n/roadmapbaru &lt;fokus&gt; — tambah roadmap baru';
+    t += '\n' + (todo.length ? `Prioritas teratas: <b>#${todo[0].id}</b>\n` : '') +
+      'Ketuk rencana untuk menulis atau memprioritaskannya, atau pakai tombol paling bawah.';
     return t;
   };
   let text = render(0);
@@ -889,6 +930,8 @@ function roadmapList() {
   if (text.length > 3900) text = render(2);
   const buttons = [...todo.slice(0, 10), ...skipped.slice(0, Math.max(0, 12 - Math.min(todo.length, 10)))]
     .map((p) => [{ text: `${p.status === 'dilewati' ? '⏭' : '⏳'} #${p.id} · ${cut(p.title, 38)}`, callback_data: `rm:${p.id}` }]);
+  if (todo.length) buttons.push([{ text: `✍️ Tulis prioritas (#${todo[0].id})`, callback_data: 'menu:write' }]);
+  buttons.push(more);
   if (text.length > 4000) {
     // Darurat: kirim tanpa HTML supaya tidak ada tag terpotong.
     return reply(text.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').slice(0, 4000), { reply_markup: { inline_keyboard: buttons } });
@@ -1258,3 +1301,14 @@ console.log('\nAlamat webhook (rahasia, JANGAN kirim ke chat):');
 console.log(`  https://n8n.enviroresources.co.id/webhook/${WEBHOOK_PATH}`);
 console.log('\nPerintah untuk server (daftarkan webhook ke Telegram), jalankan di ~/directus:');
 console.log(`  set -a; . ./.env; set +a; curl -s "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setWebhook" -d "url=https://n8n.enviroresources.co.id/webhook/${WEBHOOK_PATH}" -d 'allowed_updates=["message","callback_query"]'`);
+
+// Daftar perintah di tombol "Menu" Telegram (cukup sekali; ulangi bila daftar ini berubah).
+const BOT_COMMANDS = [
+  { command: 'menu', description: 'Tampilkan tombol menu & bantuan' },
+  { command: 'roadmap', description: 'Lihat roadmap & pilih artikel' },
+  { command: 'tulis', description: 'Tulis rencana prioritas teratas (/tulis 7 = #7)' },
+  { command: 'roadmapbaru', description: 'AI usulkan 8 judul dengan fokus baru' },
+  { command: 'tambah', description: 'Tambah satu judul ke roadmap' },
+];
+console.log('\nPerintah untuk server (daftar perintah di tombol Menu Telegram):');
+console.log(`  set -a; . ./.env; set +a; curl -s "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/setMyCommands" -H 'Content-Type: application/json' -d '${JSON.stringify({ commands: BOT_COMMANDS })}'`);
