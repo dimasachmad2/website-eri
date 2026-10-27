@@ -82,7 +82,7 @@ Output ONLY: <prompt>the prompt</prompt>`;
 const RM_COUNT = 8;
 const SYSTEM_RM = `Kamu perencana konten SEO untuk PT Enviro Resources Indonesia (ERI), konsultan lingkungan di Sidoarjo, Jawa Timur. Layanan ERI: ${LAYANAN}.
 
-Susun ${RM_COUNT} ide artikel blog untuk fokus yang diberikan. Tiap ide menyasar SATU kata kunci pencarian Google yang realistis diketik pemilik usaha atau manajer HSE di Indonesia (huruf kecil, 2-5 kata). Judul jelas dan menarik, maksimal 80 karakter. Jangan mengarang nomor peraturan atau angka. Jangan mengulang judul yang sudah ada.
+Susun ${RM_COUNT} ide artikel blog untuk fokus yang diberikan. Tiap ide menyasar SATU kata kunci pencarian Google yang realistis diketik pemilik usaha atau manajer HSE di Indonesia (kata kunci: huruf kecil, 2-5 kata). Judul berbeda dari kata kunci: kalimat utuh yang jelas dan menarik, Huruf Kapital di Awal Kata seperti judul artikel, maksimal 80 karakter. Pembaca artikel harus calon klien layanan ERI; hindari topik yang pencarinya butuh jasa yang tidak disediakan ERI (mis. jasa angkut, pengolahan, atau pemusnahan limbah B3). Jangan mengarang nomor peraturan atau angka. Jangan mengulang judul yang sudah ada.
 
 Keluarkan HANYA ${RM_COUNT} blok ini berurutan, tanpa teks atau Markdown lain:
 <artikel><judul>judul artikel</judul><keyword>kata kunci</keyword><sudut>1 kalimat: apa yang dibahas dan untuk siapa</sudut></artikel>
