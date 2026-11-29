@@ -4,7 +4,7 @@ import { PageHero } from '@/components/PageHero';
 import { CtaBand } from '@/components/CtaBand';
 import { Link } from '@/i18n/navigation';
 import { getSite, metaFor, ROUTES, type Locale } from '@/content/site';
-import { DOC_LINKS, TECH_LINKS } from '@/content/services';
+import { DOC_LINKS, TECH_LINKS, WWTP_LINKS } from '@/content/services';
 
 const PILLS = ['AMDAL', 'UKL-UPL', 'SPPL', 'DELH', 'DPLH'];
 
@@ -70,6 +70,34 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
                 </div>
                 <div className="text-sm leading-relaxed text-muted">{d.d}</div>
               </div>
+            );
+          })}
+        </div>
+      </Container>
+
+      {/* Sistem & unit pengolahan air limbah */}
+      <Container className="pt-24">
+        <div className="mb-3 text-sm font-bold uppercase tracking-wide text-brand">{svc.wwtpL}</div>
+        <h2 className="m-0 mb-3 text-3xl font-extrabold tracking-tight md:text-4xl">{svc.wwtpT}</h2>
+        <p className="m-0 mb-9 max-w-[720px] text-base leading-relaxed text-muted">{svc.wwtpNote}</p>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {svc.wwtp.map((d: { n: string; t: string; d: string }, i: number) => {
+            const slug = WWTP_LINKS[i];
+            return (
+              <Link
+                key={d.n}
+                href={`${ROUTES.services}/${slug}`}
+                className="flex flex-col justify-between gap-4 rounded-xl border border-line p-7 text-ink transition-colors hover:border-brand hover:text-ink"
+              >
+                <div className="flex items-baseline justify-between gap-4">
+                  <span className="text-sm font-extrabold text-brand">{d.n}</span>
+                  <span className="font-bold text-brand">→</span>
+                </div>
+                <div>
+                  <div className="mb-1.5 text-lg font-bold leading-snug">{d.t}</div>
+                  <div className="text-sm leading-relaxed text-muted">{d.d}</div>
+                </div>
+              </Link>
             );
           })}
         </div>

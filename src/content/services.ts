@@ -10,7 +10,14 @@ import type { Locale } from './site';
 type L = { id: string; en: string };
 const B = (id: string, en: string): L => ({ id, en });
 
-export type ServiceSlug = 'ukl-upl-sppl' | 'amdal-delh-dplh' | 'persetujuan-teknis-slo' | 'rincian-teknis-limbah-b3';
+export type ServiceSlug =
+  | 'ukl-upl-sppl'
+  | 'amdal-delh-dplh'
+  | 'persetujuan-teknis-slo'
+  | 'rincian-teknis-limbah-b3'
+  | 'ipal-domestik'
+  | 'ipal-industri'
+  | 'lamella-clarifier';
 
 type ServiceDef = {
   slug: ServiceSlug;
@@ -349,6 +356,258 @@ const SERVICES: ServiceDef[] = [
     ],
     articleKeywords: ['limbah b3', 'rincian teknis', 'rintek', 'tps'],
   },
+  {
+    slug: 'ipal-domestik',
+    short: B('IPAL Domestik', 'Domestic WWTP (IPAL)'),
+    title: B('Perencanaan & Pembuatan IPAL Domestik', 'Domestic Wastewater Treatment Plant (WWTP)'),
+    metaTitle: B('Jasa IPAL Domestik (Biofilter & STP) Sidoarjo & Jatim', 'Domestic WWTP & STP Contractor in Sidoarjo & East Java'),
+    metaDesc: B(
+      'Perencanaan, fabrikasi, dan instalasi IPAL domestik (STP/Biofilter) untuk gedung, rumah sakit, hotel, restoran, perumahan, dan pabrik di Sidoarjo, Surabaya, Gresik.',
+      'Design, fabrication, and installation of domestic WWTPs (STP/Biofilter) for buildings, hospitals, hotels, restaurants, housing, and factories in Sidoarjo, Surabaya, and Gresik.',
+    ),
+    sub: B(
+      'Solusi pengolahan air limbah domestik (blackwater dan greywater) yang ringkas lahan, minim bau, dan memenuhi baku mutu — dari desain kapasitas hingga uji coba dan kesiapan SLO.',
+      'Domestic wastewater treatment solutions (blackwater and greywater) that save space, minimize odor, and meet discharge standards — from capacity design to commissioning and SLO readiness.',
+    ),
+    photo: '/photos/1622322977879-af6982dcba00.jpg',
+    serviceType: 'Perencanaan, fabrikasi, dan instalasi IPAL Domestik (STP)',
+    waTopic: 'IPAL Domestik',
+    who: {
+      title: B('Siapa yang membutuhkan IPAL Domestik?', 'Who needs a Domestic WWTP?'),
+      items: [
+        B('Gedung perkantoran, pusat perbelanjaan, apartemen, dan kawasan perumahan atau komersial.', 'Office buildings, shopping centers, apartments, and residential or commercial estates.'),
+        B('Rumah sakit, klinik, puskesmas, dan fasilitas layanan kesehatan dengan persyaratan baku mutu ketat.', 'Hospitals, clinics, and healthcare facilities with strict effluent quality requirements.'),
+        B('Hotel, restoran, kafe, katering, dan dapur komersial dengan beban minyak-lemak serta organik tinggi.', 'Hotels, restaurants, cafes, catering, and commercial kitchens with high oil-grease and organic loads.'),
+        B('Pabrik, pergudangan, sekolah, dan fasilitas umum yang mengolah air limbah sanitasi karyawan dan kantin.', 'Factories, warehouses, schools, and public facilities treating employee sanitation and canteen wastewater.'),
+      ],
+      note: B(
+        'Pemilihan kapasitas dan konfigurasi proses (seperti Biofilter Anaerob-Aerob, MBBR, atau paket STP) disesuaikan dengan debit harian, karakteristik air limbah, serta ketersediaan lahan.',
+        'Capacity and process selection (such as Anaerobic-Aerobic Biofilter, MBBR, or packaged STP) are tailored to daily flow, wastewater profile, and available space.',
+      ),
+    },
+    scope: [
+      { t: B('Survei & perhitungan debit', 'Survey & flow calculation'), d: B('Peninjauan lokasi, pemetaan jalur drainase, dan perhitungan kapasitas berdasarkan jumlah pengguna atau debit aktual.', 'Site visit, drainage mapping, and capacity sizing based on occupancy or actual flow.') },
+      { t: B('Desain proses & gambar kerja', 'Process design & drawings'), d: B('Pemilihan teknologi pengolahan, neraca massa, tata letak unit, dan gambar teknik pelaksanaan.', 'Treatment technology selection, mass balance, unit layout, and construction drawings.') },
+      { t: B('Fabrikasi & konstruksi sipil', 'Fabrication & civil works'), d: B('Pembangunan bak beton bertulang maupun pengadaan unit tangki FRP/baja sesuai kondisi lahan.', 'Reinforced concrete tank construction or FRP/steel package unit supply to match site conditions.') },
+      { t: B('Instalasi perpipaan & M/E', 'Piping & M/E installation'), d: B('Pemasangan pompa, blower aerasi, media biofilter, panel kontrol, serta koneksi pipa influen-efluen.', 'Installation of pumps, aeration blowers, biofilter media, control panels, and influent-effluent piping.') },
+      { t: B('Start-up & komisioning', 'Start-up & commissioning'), d: B('Pengisian air, pembiakan mikroorganisme (seeding), uji fungsi peralatan, dan penyesuaian operasi.', 'Water filling, biological seeding, equipment functional testing, and operating adjustments.') },
+      { t: B('Integrasi Pertek & SLO', 'Pertek & SLO alignment'), d: B('Menyelaraskan desain IPAL dan hasil uji laboratorium komisioning untuk pemenuhan Pertek dan SLO.', 'Aligning WWTP design and commissioning lab results to support Pertek and SLO compliance.') },
+    ],
+    prep: [
+      B('Jumlah penghuni, karyawan, kamar hotel, atau tempat tidur (untuk fasilitas kesehatan)', 'Number of occupants, employees, hotel rooms, or beds (for healthcare facilities)'),
+      B('Perkiraan pemakaian air bersih atau debit air limbah harian', 'Estimated clean water consumption or daily wastewater flow'),
+      B('Denah lokasi rencana penempatan IPAL (area terbuka atau bawah permukaan/tanam)', 'Site layout for the planned WWTP location (above-ground or underground)'),
+      B('Sumber air limbah yang masuk (toilet/blackwater, wastafel/greywater, dapur, atau laundry)', 'Wastewater sources (toilet/blackwater, sink/greywater, kitchen, or laundry)'),
+      B('Titik pembuangan akhir (saluran drainase, badan air, atau rencana pemanfaatan ulang)', 'Final discharge point (drainage channel, water body, or reuse plan)'),
+      B('Dokumen lingkungan yang dimiliki atau sedang disusun (UKL-UPL / AMDAL / Pertek)', 'Existing or ongoing environmental documents (UKL-UPL / AMDAL / Pertek)'),
+    ],
+    steps: [
+      { t: B('Survei & analisis debit', 'Survey & flow analysis'), d: B('Menghitung kapasitas dan kebutuhan lahan.', 'Sizing capacity and footprint requirements.') },
+      { t: B('Desain & penawaran', 'Design & proposal'), d: B('Konsep proses, gambar layout, dan RAB.', 'Process concept, layout drawing, and budget proposal.') },
+      { t: B('Konstruksi / fabrikasi', 'Construction / fabrication'), d: B('Pekerjaan sipil atau fabrikasi unit IPAL.', 'Civil construction or WWTP unit fabrication.') },
+      { t: B('Instalasi & seeding', 'Installation & seeding'), d: B('Pemasangan M/E dan penumbuhan biologi.', 'M/E installation and biological seeding.') },
+      { t: B('Uji lab & serah terima', 'Lab test & handover'), d: B('Uji kualitas efluen dan pelatihan operator.', 'Effluent testing and operator training.') },
+    ],
+    faq: [
+      {
+        q: B('Apa saja air limbah yang masuk ke IPAL Domestik?', 'What wastewater streams enter a Domestic WWTP?'),
+        a: B(
+          'IPAL Domestik mengolah air limbah dari aktivitas manusia sehari-hari seperti toilet (blackwater) serta wastafel, kamar mandi, dan cuci (greywater). Untuk aliran dari dapur atau kantin, unit grease trap dipasang terlebih dahulu sebelum masuk ke IPAL.',
+          'A Domestic WWTP treats wastewater from daily human activities such as toilets (blackwater) as well as sinks, showers, and washing (greywater). Kitchen or canteen streams pass through a grease trap before entering the WWTP.',
+        ),
+      },
+      {
+        q: B('Lebih cocok bak beton tanam atau tangki fiberglass (FRP)?', 'Should we choose an underground concrete tank or an FRP tank?'),
+        a: B(
+          'Pemilihan material bergantung pada kapasitas debit, kondisi muka air tanah, beban lalu lintas di atas area IPAL, serta akses lokasi pemasangan. Kami rekomendasikan opsi paling efisien setelah survei lapangan.',
+          'Material selection depends on flow capacity, groundwater level, surface traffic loads above the plant, and site installation access. We recommend the most efficient option after a site survey.',
+        ),
+      },
+      {
+        q: B('Apakah IPAL Domestik yang dibangun siap untuk pengajuan Pertek dan SLO?', 'Is the built Domestic WWTP ready for Pertek and SLO applications?'),
+        a: B(
+          'Ya. Karena kami menangani konsultasi perizinan sekaligus konstruksi prasarana IPAL, spesifikasi desain, titik sampling, hingga hasil uji komisioning disiapkan agar selaras dengan ketentuan Persetujuan Teknis dan SLO.',
+          'Yes. Because we handle both permitting consulting and WWTP construction, design specifications, sampling points, and commissioning test results are prepared in alignment with Technical Approval and SLO requirements.',
+        ),
+      },
+      {
+        q: B('Apakah bisa membantu perbaikan atau upgrade IPAL domestik yang sudah ada?', 'Can you upgrade or troubleshoot an existing Domestic WWTP?'),
+        a: B(
+          'Bisa. Kami melakukan evaluasi kapasitas, perbaikan sistem aerasi dan media biofilter, penambahan bak pra-pengolahan, atau penyesuaian unit pada IPAL eksisting yang menimbulkan bau maupun belum memenuhi baku mutu.',
+          'Yes. We evaluate capacity, upgrade aeration and biofilter media, add pre-treatment units, or modify existing WWTPs experiencing odor issues or effluent non-compliance.',
+        ),
+      },
+    ],
+    articleKeywords: ['ipal', 'air limbah', 'persetujuan teknis', 'slo'],
+  },
+  {
+    slug: 'ipal-industri',
+    short: B('IPAL Industri', 'Industrial WWTP (IPAL)'),
+    title: B('Perencanaan & Konstruksi IPAL Industri', 'Industrial Wastewater Treatment Plant (WWTP)'),
+    metaTitle: B('Jasa Pembuatan & Kontraktor IPAL Industri Jawa Timur', 'Industrial WWTP Design & Construction in East Java'),
+    metaDesc: B(
+      'Perencanaan dan konstruksi IPAL industri untuk pabrik makanan-minuman, kimia, tekstil, logam, dan manufaktur di Sidoarjo, Surabaya, Gresik. Terintegrasi Pertek & SLO.',
+      'Design and construction of industrial WWTPs for food & beverage, chemical, textile, metal, and manufacturing plants in Sidoarjo, Surabaya, and Gresik. Integrated with Pertek & SLO.',
+    ),
+    sub: B(
+      'Sistem pengolahan air limbah industri yang dirancang spesifik mengikuti karakteristik polutan proses produksi Anda — mulai dari uji karakterisasi, desain proses kimia-fisika-biologi, hingga konstruksi dan pendampingan SLO.',
+      'Industrial wastewater treatment systems engineered for your specific production pollutant profile — from wastewater characterization and physico-chemical-biological design to construction and SLO support.',
+    ),
+    photo: '/photos/1711304548487-4950020f4d62.jpg',
+    serviceType: 'Perencanaan dan konstruksi IPAL Industri',
+    waTopic: 'IPAL Industri',
+    who: {
+      title: B('Kapan pabrik Anda membutuhkan pembangunan atau upgrade IPAL Industri?', 'When does your factory need a new or upgraded Industrial WWTP?'),
+      items: [
+        B('Pembangunan pabrik atau lini produksi baru yang menghasilkan air limbah proses dengan beban COD, BOD, TSS, minyak-lemak, warna, atau logam berat tertentu.', 'New factories or production lines generating process wastewater with specific COD, BOD, TSS, oil-grease, color, or heavy metal loads.'),
+        B('Kenaikan kapasitas produksi sehingga debit dan beban pencemar melampaui kemampuan IPAL eksisting.', 'Production capacity increases causing flow and pollutant loads to exceed the existing WWTP capacity.'),
+        B('Hasil uji outlet IPAL eksisting masih melewati baku mutu air limbah (BMAL) atau sering mengalami gangguan stabilitas proses.', 'Existing WWTP outlet test results exceed wastewater quality standards (BMAL) or suffer frequent process instability.'),
+        B('Kebutuhan pemenuhan Persetujuan Teknis (Pertek) BMAL dan Surat Kelayakan Operasional (SLO) serta kesiapan audit kepatuhan lingkungan.', 'Need to fulfill Wastewater Technical Approval (Pertek BMAL), Operational Feasibility Letter (SLO), and environmental compliance audits.'),
+      ],
+      note: B(
+        'Setiap sektor industri memiliki karakteristik limbah yang unik. Perencanaan kami selalu diawali karakterisasi air limbah dan neraca air agar sistem andal sekaligus efisien dalam biaya investasi dan operasional.',
+        'Every industrial sector has distinct wastewater characteristics. Our engineering starts with wastewater characterization and a water balance so the system is both reliable and cost-effective to build and operate.',
+      ),
+    },
+    scope: [
+      { t: B('Karakterisasi & jar test', 'Characterization & jar test'), d: B('Pengambilan sampel, evaluasi parameter pencemar, dan uji coba koagulasi-flokulasi untuk menentukan skema proses tepat.', 'Sampling, pollutant parameter evaluation, and coagulation-flocculation jar tests to define the right treatment train.') },
+      { t: B('Desain proses terpadu', 'Integrated process design'), d: B('Perhitungan unit pra-pengolahan, fisika-kimia (seperti DAF atau Lamella Clarifier), biologi, dan dewatering lumpur.', 'Sizing of pre-treatment, physico-chemical units (such as DAF or Lamella Clarifier), biological stages, and sludge dewatering.') },
+      { t: B('Konstruksi sipil & fabrikasi', 'Civil construction & fabrication'), d: B('Pembangunan bak reaksi, ekualisasi, pengendapan, aerasi, serta fabrikasi tangki dan struktur pendukung.', 'Construction of equalization, reaction, settling, and aeration basins, plus tank and structural fabrication.') },
+      { t: B('Peralatan & panel kontrol', 'Equipment & control panels'), d: B('Pengadaan dan instalasi pompa dosing, mixer, blower, filter press, flowmeter, hingga panel otomasi.', 'Supply and installation of dosing pumps, mixers, blowers, filter presses, flowmeters, and control panels.') },
+      { t: B('Komisioning & optimasi', 'Commissioning & optimization'), d: B('Uji coba operasi, penyesuaian dosis bahan kimia dan aerasi, hingga kualitas outlet stabil memenuhi baku mutu.', 'Trial runs, chemical dosing and aeration tuning, until outlet quality consistently meets standards.') },
+      { t: B('Pendampingan Pertek & SLO', 'Pertek & SLO support'), d: B('Integrasi menyeluruh dengan dokumen kajian Pertek BMAL dan penyiapan berkas uji coba untuk penerbitan SLO.', 'End-to-end alignment with Pertek BMAL studies and trial-run documentation for SLO issuance.') },
+    ],
+    prep: [
+      B('Diagram alir proses produksi serta daftar bahan baku dan bahan kimia yang dipakai', 'Production process flow diagram and list of raw materials and chemicals used'),
+      B('Neraca air dan data debit air limbah harian maupun jam puncak (peak flow)', 'Water balance plus daily and peak wastewater flow data'),
+      B('Hasil uji laboratorium air limbah influen dan efluen (bila sudah tersedia)', 'Laboratory test results of influent and effluent wastewater (if available)'),
+      B('Luas lahan yang tersedia beserta layout area pabrik dan posisi saluran buang', 'Available land area, factory layout, and discharge channel location'),
+      B('Target baku mutu air limbah (pembuangan ke badan air, IPAL kawasan, atau daur ulang)', 'Target effluent standards (water body discharge, estate WWTP, or water reuse)'),
+      B('Dokumen lingkungan dan Pertek/SLO eksisting (jika merupakan proyek upgrade)', 'Existing environmental documents and Pertek/SLO (for upgrade projects)'),
+    ],
+    steps: [
+      { t: B('Audit & uji karakterisasi', 'Audit & characterization'), d: B('Sampel limbah, neraca air, dan jar test.', 'Wastewater sampling, water balance, and jar test.') },
+      { t: B('Desain & DED IPAL', 'Design & detailed engineering'), d: B('Skema proses, perhitungan, dan gambar kerja.', 'Process train, sizing, and construction drawings.') },
+      { t: B('Konstruksi & instalasi', 'Construction & installation'), d: B('Pekerjaan sipil, mekanikal, dan elektrikal.', 'Civil, mechanical, and electrical installation.') },
+      { t: B('Start-up & uji coba', 'Start-up & trial run'), d: B('Penyesuaian dosis kimia, biologi, dan debit.', 'Tuning chemical dosing, biology, and hydraulics.') },
+      { t: B('Uji mutu & SLO', 'Compliance test & SLO'), d: B('Verifikasi laboratorium dan kesiapan SLO.', 'Lab verification and SLO readiness.') },
+    ],
+    faq: [
+      {
+        q: B('Tahapan pengolahan apa saja yang umum dipakai pada IPAL Industri?', 'What treatment stages are commonly used in an Industrial WWTP?'),
+        a: B(
+          'Bergantung pada jenis limbahnya, sistem umumnya menggabungkan pra-pengolahan (screen, oil trap, bak ekualisasi), pengolahan fisika-kimia (koagulasi-flokulasi, Lamella Clarifier, atau DAF), pengolahan biologi (anaerob-aerob), hingga filtrasi lanjutan dan penanganan lumpur.',
+          'Depending on the wastewater profile, systems typically combine pre-treatment (screens, oil traps, equalization), physico-chemical treatment (coagulation-flocculation, Lamella Clarifier, or DAF), biological treatment (anaerobic-aerobic), polishing filtration, and sludge handling.',
+        ),
+      },
+      {
+        q: B('Mengapa perlu karakterisasi limbah dan jar test sebelum membangun IPAL?', 'Why are wastewater characterization and jar tests needed before building a WWTP?'),
+        a: B(
+          'Air limbah industri sangat bervariasi antar pabrik meski bergerak di bidang sejenis. Uji karakterisasi dan jar test memastikan jenis bahan kimia, waktu detensi, serta kapasitas unit dihitung secara presisi sehingga biaya operasional tetap terkendali.',
+          'Industrial wastewater varies widely even among plants in the same sector. Characterization and jar tests ensure chemical selection, detention times, and unit sizing are calculated accurately to keep operating costs under control.',
+        ),
+      },
+      {
+        q: B('Apakah bisa memperbaiki atau meng-upgrade IPAL industri yang sudah ada?', 'Can you repair or upgrade an existing Industrial WWTP?'),
+        a: B(
+          'Ya. Kami melakukan audit bottleneck pada IPAL eksisting, lalu mengusulkan perbaikan terarah seperti penambahan unit Lamella Clarifier, optimasi sistem aerasi, atau perbaikan bak kimia tanpa harus membongkar seluruh fasilitas.',
+          'Yes. We audit bottlenecks in your existing WWTP and propose targeted upgrades—such as adding a Lamella Clarifier, upgrading aeration, or modifying chemical basins—without rebuilding the entire plant.',
+        ),
+      },
+      {
+        q: B('Apakah air olahan IPAL industri dapat dimanfaatkan kembali (water reuse)?', 'Can treated industrial wastewater be reused?'),
+        a: B(
+          'Bisa dipertimbangkan untuk keperluan non-potable seperti pencucian area, penyiraman taman, atau air make-up utilitas tertentu dengan menambahkan unit filtrasi dan desinfeksi lanjutan sesuai target kualitas air yang dibutuhkan.',
+          'Yes, for non-potable uses such as area washdown, landscaping, or specific utility make-up by adding polishing filtration and disinfection stages tailored to the target water quality.',
+        ),
+      },
+    ],
+    articleKeywords: ['ipal', 'persetujuan teknis', 'pertek', 'slo', 'air limbah'],
+  },
+  {
+    slug: 'lamella-clarifier',
+    short: B('Lamella Clarifier', 'Lamella Clarifier'),
+    title: B('Unit Lamella Clarifier (Plate Settler) untuk IPAL & WTP', 'Lamella Clarifier (Plate Settler) for WWTP & WTP'),
+    metaTitle: B('Jasa Desain & Fabrikasi Lamella Clarifier / Plate Settler', 'Lamella Clarifier & Plate Settler Design and Fabrication'),
+    metaDesc: B(
+      'Desain, fabrikasi, dan instalasi Lamella Clarifier / Plate Settler untuk pemisahan padatan tersuspensi (TSS) berkapasitas tinggi dengan lahan ringkas pada IPAL dan WTP.',
+      'Design, fabrication, and installation of Lamella Clarifier / Plate Settler units for high-rate suspended solids (TSS) separation with a compact footprint for WWTP and WTP.',
+    ),
+    sub: B(
+      'Unit sedimentasi berkecepatan tinggi dengan susunan pelat miring untuk memperluas area pengendapan efektif pada lahan terbatas — tersedia sebagai unit paket baru maupun retrofit bak clarifier eksisting.',
+      'High-rate inclined-plate sedimentation units that multiply effective settling area within a compact footprint — available as new package units or retrofits for existing clarifier basins.',
+    ),
+    photo: '/photos/1622322977767-2c71d1787205.jpg',
+    serviceType: 'Desain, fabrikasi, dan instalasi Lamella Clarifier / Plate Settler',
+    waTopic: 'Lamella Clarifier',
+    who: {
+      title: B('Kapan Anda perlu menggunakan Lamella Clarifier?', 'When should you use a Lamella Clarifier?'),
+      items: [
+        B('Lahan instalasi IPAL atau WTP terbatas sehingga bak pengendap konvensional tidak memungkinkan untuk dibangun.', 'Available land for the WWTP or WTP is limited, making a conventional settling basin impractical.'),
+        B('Ingin menaikkan kapasitas pengolahan dan efisiensi penurunan TSS atau kekeruhan pada bak clarifier eksisting (retrofit) tanpa memperluas dimensi bak.', 'You want to increase treatment capacity and TSS/turbidity removal in an existing clarifier basin (retrofit) without expanding the tank footprint.'),
+        B('Sistem pengolahan fisika-kimia setelah koagulasi-flokulasi yang membutuhkan pemisahan flok secara cepat dan stabil.', 'Physico-chemical treatment lines after coagulation-flocculation that require fast, stable floc separation.'),
+        B('Kebutuhan klarifikasi pada instalasi air bersih (WTP), air limbah industri manufaktur, makanan-minuman, pertambangan, maupun clarifier sekunder IPAL.', 'Clarification needs in water treatment plants (WTP), manufacturing, food & beverage, mining wastewater, or secondary WWTP clarifiers.'),
+      ],
+      note: B(
+        'Dengan susunan pelat miring (inclined plate / tube settler), luas bidang pengendapan efektif meningkat berkali-kali lipat dibanding bak konvensional pada ukuran tapak yang sama.',
+        'With inclined plates or tube settlers, the effective settling surface area increases several-fold compared to a conventional clarifier of the same footprint.',
+      ),
+    },
+    scope: [
+      { t: B('Perhitungan hidrolika & desain', 'Hydraulic sizing & design'), d: B('Menentukan surface overflow rate, waktu detensi, dimensi tangki, dan sudut kemiringan pelat sesuai karakteristik partikel.', 'Determining surface overflow rate, detention time, tank dimensions, and plate angle to match particle settling behavior.') },
+      { t: B('Pemilihan media pelat / tube', 'Plate / tube media selection'), d: B('Menentukan jarak antar pelat dan material (PVC, PP, atau FRP) agar tidak mudah tersumbat serta tahan terhadap sifat kimia air.', 'Selecting plate spacing and material (PVC, PP, or FRP) for clog resistance and chemical compatibility.') },
+      { t: B('Fabrikasi tangki & struktur', 'Tank & structure fabrication'), d: B('Pembuatan unit paket berbahan mild steel berlapis epoxy/FRP, stainless steel, atau struktur dudukan untuk bak beton.', 'Fabrication of epoxy/FRP-lined mild steel or stainless steel package units, or support frames for concrete basins.') },
+      { t: B('Unit koagulasi-flokulasi', 'Coagulation-flocculation integration'), d: B('Dapat dilengkapi kompartemen flash mix, slow mix flokulator, dan sistem dosing bahan kimia dalam satu paket.', 'Optionally integrated with flash mix, slow mix flocculator compartments, and chemical dosing skids.') },
+      { t: B('Instalasi & retrofit bak lama', 'Installation & tank retrofit'), d: B('Pemasangan unit baru di lokasi maupun modifikasi bak clarifier eksisting lengkap dengan sistem distribusi inlet dan V-notch weir.', 'On-site installation of new package units or retrofitting existing clarifiers with inlet distribution and V-notch weirs.') },
+      { t: B('Uji alir & serah terima', 'Hydraulic test & handover'), d: B('Pengujian aliran, pengamatan pemisahan flok, pengecekan pembuangan lumpur, serta panduan pembersihan berkala.', 'Flow testing, floc separation verification, sludge discharge checks, and maintenance guidance.') },
+    ],
+    prep: [
+      B('Debit aliran air atau air limbah (m³/jam atau m³/hari) termasuk debit puncak', 'Water or wastewater flow rate (m³/hour or m³/day), including peak flow'),
+      B('Data kualitas influen: kadar TSS, kekeruhan, pH, suhu, dan sifat lumpur', 'Influent water quality data: TSS concentration, turbidity, pH, temperature, and sludge characteristics'),
+      B('Kebutuhan pemasangan: pengadaan unit paket baru atau retrofit ke bak eksisting', 'Installation scope: new package unit supply or retrofit into an existing basin'),
+      B('Ukuran dan gambar dimensi bak eksisting (khusus rencana retrofit)', 'Existing basin dimensions and drawings (if planning a retrofit)'),
+      B('Jenis koagulan dan flokulan yang sudah atau direncanakan untuk digunakan', 'Type of coagulant and flocculant currently used or planned'),
+      B('Ruang penempatan tersedia serta rencana pembuangan lumpur (sludge hopper / pompa)', 'Available installation footprint and sludge withdrawal arrangement (hopper / pump)'),
+    ],
+    steps: [
+      { t: B('Evaluasi debit & TSS', 'Flow & TSS evaluation'), d: B('Menilai beban hidrolik dan sifat pengendapan flok.', 'Evaluating hydraulic load and floc settling traits.') },
+      { t: B('Desain dimensi & pelat', 'Unit & plate design'), d: B('Menghitung luas efektif, sudut, dan detail struktur.', 'Sizing effective area, angle, and structural details.') },
+      { t: B('Fabrikasi unit', 'Unit fabrication'), d: B('Pembuatan tangki paket atau rangka modul pelat.', 'Fabricating package tanks or plate module frames.') },
+      { t: B('Pemasangan di lokasi', 'On-site installation'), d: B('Penempatan unit atau retrofit bak eksisting.', 'Unit placement or existing basin retrofit.') },
+      { t: B('Uji alir & penyesuaian', 'Flow test & tuning'), d: B('Verifikasi kejernihan outlet dan pembuangan lumpur.', 'Verifying outlet clarity and sludge discharge.') },
+    ],
+    faq: [
+      {
+        q: B('Apa keunggulan Lamella Clarifier dibanding bak pengendap konvensional?', 'What are the advantages of a Lamella Clarifier over a conventional clarifier?'),
+        a: B(
+          'Jejak lahannya jauh lebih hemat untuk kapasitas debit yang sama, waktu tinggal lebih singkat, serta efisiensi pemisahan padatan tersuspensi (TSS) lebih stabil karena partikel cukup menempuh jarak jatuh pendek menuju permukaan pelat miring.',
+          'It requires a much smaller footprint for the same flow capacity, shorter detention times, and delivers more consistent TSS removal because particles only travel a short settling distance to the inclined plates.',
+        ),
+      },
+      {
+        q: B('Material apa yang digunakan untuk tangki dan pelat lamella?', 'What materials are used for the tank and lamella plates?'),
+        a: B(
+          'Bodi tangki paket dapat dibuat dari mild steel dengan proteksi epoxy/FRP atau stainless steel, maupun dipasang di dalam bak beton. Modul pelat atau tube settler umumnya menggunakan PVC, PP, atau FRP yang dipilih sesuai pH dan kandungan kimia air.',
+          'Package tanks can be built in epoxy/FRP-coated mild steel or stainless steel, or installed inside concrete basins. Plate or tube modules typically use PVC, PP, or FRP selected to match water pH and chemical composition.',
+        ),
+      },
+      {
+        q: B('Apakah Lamella Clarifier bisa dipasang pada bak clarifier IPAL yang sudah ada?', 'Can a Lamella Clarifier be installed in an existing WWTP clarifier basin?'),
+        a: B(
+          'Bisa. Melalui skema retrofit, kami mengukur dimensi bak eksisting dan menyesuaikan rangka penopang, baffle distribusi aliran, serta modul plate/tube settler agar kapasitas pengendapan meningkat tanpa membangun bak baru.',
+          'Yes. Through a retrofit, we measure the existing basin and engineer support frames, flow-distribution baffles, and plate/tube modules to boost settling capacity without building a new tank.',
+        ),
+      },
+      {
+        q: B('Bagaimana mencegah penyumbatan lumpur di sela pelat lamella?', 'How is sludge clogging between lamella plates prevented?'),
+        a: B(
+          'Pencegahan dilakukan sejak desain melalui pemilihan sudut kemiringan dan jarak antar pelat yang sesuai ukuran flok, dilengkapi desain hopper lumpur serta jadwal pembilasan (flushing) berkala pada prosedur operasi.',
+          'Clogging is prevented at the design stage by selecting plate angles and spacing suited to the floc characteristics, paired with proper sludge hopper geometry and periodic flushing in the operating procedure.',
+        ),
+      },
+    ],
+    articleKeywords: ['ipal', 'air limbah', 'persetujuan teknis', 'slo'],
+  },
 ];
 
 // ── Ikon garis (24×24, dirender via <Icon>) ──
@@ -420,13 +679,41 @@ const MEDIA: Record<ServiceSlug, Media> = {
     bandText: B('Limbah B3 tersimpan aman, tercatat rapi, dan siap diverifikasi.', 'Hazardous waste stored safely, recorded properly, and ready for verification.'),
     icons: ['search', 'box', 'tag', 'book', 'doc', 'upload'],
   },
+  'ipal-domestik': {
+    heroAlt: B('Foto udara instalasi pengolahan air limbah domestik', 'Aerial view of a domestic wastewater treatment plant'),
+    side: '/photos/1519494026892-80bbd2d6fd0d.jpg',
+    sideAlt: B('Fasilitas gedung layanan kesehatan yang memerlukan IPAL domestik', 'Healthcare building facility requiring a domestic WWTP'),
+    band: '/photos/1566073771259-6a8506099945.jpg',
+    bandAlt: B('Kawasan komersial dan perhotelan', 'Commercial and hospitality complex'),
+    bandText: B('Pengolahan air limbah domestik yang ringkas lahan, minim bau, dan patuh baku mutu.', 'Compact, low-odor domestic wastewater treatment compliant with quality standards.'),
+    icons: ['droplet', 'layers', 'build', 'link', 'clipboard', 'shield'],
+  },
+  'ipal-industri': {
+    heroAlt: B('Fasilitas industri manufaktur dengan instalasi pengolahan', 'Industrial manufacturing facility with treatment plant'),
+    side: '/photos/1617155093730-a8bf47be792d.jpg',
+    sideAlt: B('Pengujian sampel air limbah industri di laboratorium', 'Testing industrial wastewater samples in the laboratory'),
+    band: '/photos/1774789599304-cca1e1ffbb95.jpg',
+    bandAlt: B('Foto udara instalasi pengolahan air limbah industri', 'Aerial view of an industrial wastewater treatment plant'),
+    bandText: B('Dirancang dari karakterisasi limbah hingga stabil memenuhi baku mutu dan SLO.', 'Engineered from waste characterization through to stable compliance and SLO.'),
+    icons: ['search', 'layers', 'build', 'box', 'chart', 'shield'],
+  },
+  'lamella-clarifier': {
+    heroAlt: B('Unit pengendapan air limbah dengan sistem klarifier', 'Wastewater settling unit with clarifier system'),
+    side: '/photos/1581092570490-cc40829efaae.jpg',
+    sideAlt: B('Pemeriksaan teknis peralatan pengolahan air', 'Technical inspection of water treatment equipment'),
+    band: '/photos/1504917595217-d4dc5ebe6122.jpg',
+    bandAlt: B('Pekerjaan fabrikasi dan rekayasa unit pengolahan air', 'Fabrication and engineering of water treatment units'),
+    bandText: B('Pemisahan padatan lebih cepat dengan jejak lahan jauh lebih ringkas.', 'Faster solids separation within a much smaller footprint.'),
+    icons: ['search', 'layers', 'build', 'droplet', 'box', 'clipboard'],
+  },
 };
 
 export const SERVICE_SLUGS = SERVICES.map((s) => s.slug);
 
-// Kartu layanan di beranda/halaman layanan → halaman detail (urutan = svc.docs / svc.tech di site.ts).
+// Kartu layanan di beranda/halaman layanan → halaman detail (urutan = svc.docs / svc.tech / svc.wwtp di site.ts).
 export const DOC_LINKS: (ServiceSlug | null)[] = ['ukl-upl-sppl', 'amdal-delh-dplh', null, null, 'rincian-teknis-limbah-b3', null];
 export const TECH_LINKS: (ServiceSlug | null)[] = ['persetujuan-teknis-slo', 'persetujuan-teknis-slo', 'persetujuan-teknis-slo', null, null, null];
+export const WWTP_LINKS: ServiceSlug[] = ['ipal-domestik', 'ipal-industri', 'lamella-clarifier'];
 
 type Resolved<T> = T extends L ? string : T extends (infer U)[] ? Resolved<U>[] : T extends object ? { [K in keyof T]: Resolved<T[K]> } : T;
 

@@ -10,7 +10,7 @@ import projectsData from './projects.json';
 import portfolioData from './portfolio.json';
 import teamData from './team.json';
 import overridesData from './overrides.json';
-import { DOC_LINKS, TECH_LINKS } from './services';
+import { DOC_LINKS, TECH_LINKS, WWTP_LINKS } from './services';
 
 // Teks yang diubah lewat CMS (koleksi `site_texts`). Kunci = jalur di `content`
 // (mis. "hero.sub", "faq.list.0.q") atau "contact.*".
@@ -218,6 +218,14 @@ const content = {
       { t: B('Audit dan Monitoring Lingkungan', 'Environmental Audit and Monitoring'), d: B('Pemeriksaan kondisi lapangan, dokumen, serta tindak lanjut.', 'Inspection of site conditions, documents, and follow-up.') },
       { t: B('Pendampingan PROPER', 'PROPER Assistance'), d: B('Pemetaan bukti pemenuhan dan penguatan kesiapan penilaian.', 'Mapping compliance evidence and strengthening assessment readiness.') },
     ],
+    wwtpL: B('SISTEM & UNIT PENGOLAHAN AIR LIMBAH', 'WASTEWATER TREATMENT SYSTEMS & UNITS'),
+    wwtpT: B('Perencanaan, fabrikasi, dan konstruksi IPAL & unit proses', 'WWTP & process unit planning, fabrication, and construction'),
+    wwtpNote: B('Solusi prasarana pengolahan air limbah untuk gedung komersial, fasilitas kesehatan, hingga industri manufaktur — mulai dari desain kapasitas hingga uji komisioning.', 'Wastewater treatment infrastructure for commercial buildings, healthcare facilities, and manufacturing plants — from capacity design through commissioning.'),
+    wwtp: num([
+      { t: B('IPAL Domestik', 'Domestic WWTP (IPAL)'), d: B('Pengolahan blackwater dan greywater untuk gedung, rumah sakit, hotel, dan pabrik.', 'Treatment of blackwater and greywater for buildings, hospitals, hotels, and factories.') },
+      { t: B('IPAL Industri', 'Industrial WWTP (IPAL)'), d: B('Sistem kimia-fisika-biologi sesuai karakteristik air limbah proses produksi.', 'Physico-chemical and biological systems tailored to production wastewater profiles.') },
+      { t: B('Lamella Clarifier', 'Lamella Clarifier'), d: B('Unit pengendapan pelat miring berkapasitas tinggi untuk lahan terbatas maupun retrofit.', 'High-rate inclined-plate settling unit for compact footprints and basin retrofits.') },
+    ]),
   },
   fw: {
     eyebrow: B('KERANGKA PERIZINAN', 'PERMITTING FRAMEWORK'), title: B('Kerangka perizinan lingkungan', 'Environmental permitting framework'),
@@ -406,6 +414,7 @@ export function getSite(locale: Locale) {
   const allServices = [
     ...t.svc.docs.map((d: { t: string }, i: number) => ({ cat: locale === 'id' ? 'DOKUMEN' : 'DOCUMENTS', t: d.t, href: svcHref(DOC_LINKS[i] ?? null) })),
     ...t.svc.tech.map((d: { t: string }, i: number) => ({ cat: locale === 'id' ? 'TEKNIS & PELAPORAN' : 'TECHNICAL & REPORTING', t: d.t, href: svcHref(TECH_LINKS[i] ?? null) })),
+    ...t.svc.wwtp.map((d: { t: string }, i: number) => ({ cat: locale === 'id' ? 'PRASARANA IPAL' : 'WWTP INFRASTRUCTURE', t: d.t, href: svcHref(WWTP_LINKS[i] ?? null) })),
   ];
 
   const methodSteps = t.method.steps.map((s: { n: string; t: string; d: string }, i: number) => ({
