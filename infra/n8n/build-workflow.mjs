@@ -182,7 +182,7 @@ const img = (name, pos) =>
     url: "={{ String($env.LLM_BASE_URL).replace(/\\/+$/, '') }}/images/generations",
     headers: [{ name: 'Authorization', value: '=Bearer {{ $env.LLM_API_KEY }}' }],
     json: '={{ JSON.stringify($json.request) }}',
-    timeout: 120000,
+    timeout: 180000, // gateway kadang >2 menit (2026-12-06: 24 dtk lalu >120 dtk untuk prompt serupa)
   }, pos, true);
 // Unggah biner ke Directus /files (multipart, dari properti binary "file").
 const dxUpload = (name, pos, title = 'Cover AI') =>
@@ -219,35 +219,52 @@ code('Router', function () {
     ask_rm_add: { head: '➕ Tambah rencana', text: 'Balas pesan ini dengan judul artikelnya.\nKata kunci & sudut bahasan opsional, pisahkan dengan |\nContoh: Cara Mengurus SLO IPAL | slo ipal | langkah praktis untuk pabrik', ph: 'Judul | kata kunci | sudut' },
     ask_draft: { head: '📝 Artikel baru', text: 'Balas pesan ini (atau ketik saja) ide atau poin-poin artikelnya. Contoh:\n"Kapan usaha butuh UKL-UPL vs SPPL. Sasar pemilik pabrik kecil."', ph: 'Ide atau poin artikel…' },
   };
-  const ask = (a, chatId, extra = {}) =>
-    out({ action: 'reply', chatId, text: `${ASK[a].head}\n\n${ASK[a].text}`, markup: { force_reply: true, input_field_placeholder: ASK[a].ph }, ...extra });
+  const askItem = (a, chatId, extra = {}) =>
+    ({ action: 'reply', chatId, text: `${ASK[a].head}\n\n${ASK[a].text}`, markup: { force_reply: true, input_field_placeholder: ASK[a].ph }, ...extra });
+  const ask = (a, chatId, extra = {}) => out(askItem(a, chatId, extra));
 
   if (u.callback_query) {
     const cq = u.callback_query;
     const chatId = cq.message?.chat?.id;
+    const msgId = cq.message?.message_id;
     const userId = cq.from?.id;
     if (!ALLOWED.includes(userId)) {
       return out({ action: 'reply', chatId, text: `⛔ Akun ini belum diizinkan memakai bot ERI.\nID Telegram kamu: ${userId}` });
     }
     const [cmd, draftId] = String(cq.data || '').split(':');
-    // Tombol di bawah daftar roadmap: menu:write | menu:new | menu:add (tanpa messageId → tombol daftar tetap ada).
-    if (cmd === 'menu') {
-      if (draftId === 'write') return out({ action: 'rm_write', chatId, callbackId: cq.id, planId: null });
-      const a = { new: 'ask_rm_new', add: 'ask_rm_add' }[draftId];
-      return a ? ask(a, chatId, { callbackId: cq.id }) : [];
+    // Tombol kunci "⏳ Sedang diproses…" (busy:<draftId?>). edit_date = saat dikunci; lewat
+    // 7 menit berarti prosesnya terhenti → tombol dipulihkan (draft) atau dibuang (roadmap).
+    if (cmd === 'busy') {
+      const since = Math.floor(Date.now() / 1000) - (cq.message?.edit_date || cq.message?.date || 0);
+      const stale = since > 420;
+      const note = !stale ? '⏳ Masih diproses, tunggu sebentar…'
+        : draftId ? 'Proses sebelumnya terhenti — tombol draft dipulihkan.' : 'Proses sebelumnya terhenti. Buka lagi lewat /roadmap.';
+      return out({ action: 'busy', chatId, callbackId: cq.id, messageId: msgId, draftId: draftId || null, stale, note });
     }
-    // Tombol roadmap: rm:<id> (detail), rmw/rmp/rms/rmd:<id>, rmok/rmre/rmx:<idAwal>-<idAkhir> (usulan AI).
-    const RM = { rm: 'rm_detail', rmw: 'rm_write', rmp: 'rm_prio', rms: 'rm_skip', rmd: 'rm_delete', rmok: 'rm_save', rmre: 'rm_redo', rmx: 'rm_discard' };
-    if (RM[cmd]) {
-      const base = { action: RM[cmd], chatId, callbackId: cq.id, messageId: cq.message?.message_id };
-      const range = String(draftId || '').match(/^(\d+)-(\d+)$/);
-      if (['rmok', 'rmre', 'rmx'].includes(cmd)) return range ? out({ ...base, from: +range[1], to: +range[2] }) : [];
-      const planId = parseInt(draftId, 10);
-      return planId ? out({ ...base, planId }) : [];
-    }
-    const action ={ img: 'imgmenu', iback: 'back', idef: 'pub_default', iai: 'pub_ai', ifoto: 'ask_photo', rev: 'ask_revision', del: 'cancel' }[cmd];
-    if (!action || !draftId) return [];
-    return out({ action, chatId, draftId, callbackId: cq.id, messageId: cq.message?.message_id });
+    const item = (() => {
+      // Tombol di bawah daftar roadmap: menu:write | menu:new | menu:add (tanpa messageId → tombol daftar tetap ada).
+      if (cmd === 'menu') {
+        if (draftId === 'write') return { action: 'rm_write', chatId, callbackId: cq.id, planId: null };
+        const a = { new: 'ask_rm_new', add: 'ask_rm_add' }[draftId];
+        return a ? askItem(a, chatId, { callbackId: cq.id }) : null;
+      }
+      // Tombol roadmap: rm:<id> (detail), rmw/rmp/rms/rmd:<id>, rmok/rmre/rmx:<idAwal>-<idAkhir> (usulan AI).
+      const RM = { rm: 'rm_detail', rmw: 'rm_write', rmp: 'rm_prio', rms: 'rm_skip', rmd: 'rm_delete', rmok: 'rm_save', rmre: 'rm_redo', rmx: 'rm_discard' };
+      if (RM[cmd]) {
+        const base = { action: RM[cmd], chatId, callbackId: cq.id, messageId: msgId };
+        const range = String(draftId || '').match(/^(\d+)-(\d+)$/);
+        if (['rmok', 'rmre', 'rmx'].includes(cmd)) return range ? { ...base, from: +range[1], to: +range[2] } : null;
+        const planId = parseInt(draftId, 10);
+        return planId ? { ...base, planId } : null;
+      }
+      const action = { img: 'imgmenu', iback: 'back', idef: 'pub_default', iai: 'pub_ai', ifoto: 'ask_photo', rev: 'ask_revision', del: 'cancel' }[cmd];
+      return action && draftId ? { action, chatId, draftId, callbackId: cq.id, messageId: msgId } : null;
+    })();
+    if (!item) return [];
+    // Kunci pesan: tombolnya diganti "⏳ Sedang diproses…" sebelum aksi jalan (lihat "Telegram: kunci tombol").
+    // `markup` = tombol asli, dipulihkan oleh aksi yang tidak menutup pesannya (unlock()).
+    const isDraft = /^[0-9a-f-]{36}$/.test(item.draftId || '');
+    return out({ ...item, lock: msgId ? { chatId, messageId: msgId, markup: cq.message.reply_markup || null, busy: 'busy:' + (isDraft ? item.draftId : '') } : null });
   }
 
   const m = u.message;
@@ -330,11 +347,55 @@ code('Router', function () {
 }, [240, 600]);
 link('Telegram Webhook', 'Router');
 
+// ── 1b. Kunci tombol (cegah klik ganda / dua aksi tumpang tindih) ─────────
+// Setiap klik tombol inline lebih dulu mengganti tombol pesannya dengan satu tombol
+// "⏳ Sedang diproses…". Markup kunci SELALU sama untuk pesan yang sama, sehingga Telegram
+// menolak penguncian kedua dengan "message is not modified" — atomik, juga untuk dua klik
+// yang datang bersamaan (teruji). Klik yang kalah diperlakukan sebagai 'busy'.
+// Gagal mengunci karena alasan lain → aksi tetap jalan (fail-open).
+filterNode('Perlu kunci?', 'i.json.lock', [240, 820]);
+filterNode('Tanpa kunci', '!i.json.lock', [240, 380]);
+tg('Telegram: kunci tombol', 'editMessageReplyMarkup',
+  `={{ JSON.stringify({ chat_id: $json.lock.chatId, message_id: $json.lock.messageId, reply_markup: { inline_keyboard: [[{ text: '⏳ Sedang diproses…', callback_data: $json.lock.busy }]] } }) }}`,
+  [300, 820], true);
+code('Cek kunci', function () {
+  const r = $input.first().json;
+  const ctx = $('Perlu kunci?').first().json;
+  const dup = !!r.error && /not modified/i.test(JSON.stringify(r.error));
+  return [{ json: dup ? { ...ctx, action: 'busy', stale: false, note: '⏳ Masih diproses, tunggu sebentar…' } : ctx }];
+}, [340, 820]);
+code('Lanjut', function () { return $input.all(); }, [360, 600]);
+link('Router', 'Perlu kunci?', 'Telegram: kunci tombol', 'Cek kunci', 'Lanjut');
+link('Router', 'Tanpa kunci', 'Lanjut');
+
 const branch = (name, actions, pos) => {
   code(name, new Function(`return $input.all().filter((i) => ${JSON.stringify(actions)}.includes(i.json.action));`), pos);
-  link('Router', name);
+  link('Lanjut', name);
   return name;
 };
+// Pulihkan tombol asli pesan yang dikunci — untuk aksi yang TIDAK menutup/mengganti pesannya
+// (minta revisi, lampirkan foto, detail rencana, tombol menu daftar roadmap).
+const unlock = (name, route, pos, when = 'true') => {
+  const gate = code(`${name} ?`, new Function(`const c = $('${route}').first().json; const l = c.lock; return l && (${when}) ? [{ json: l }] : [];`), pos);
+  tg(name, 'editMessageReplyMarkup',
+    '={{ JSON.stringify({ chat_id: $json.chatId, message_id: $json.messageId, reply_markup: $json.markup || { inline_keyboard: [] } }) }}',
+    [pos[0] + 240, pos[1]], true);
+  link(gate, name);
+  return gate;
+};
+// Tombol utama pesan draft (dipakai "← Kembali" dan pemulihan kunci yang terhenti).
+const draftButtons = (idExpr) =>
+  `{ inline_keyboard: [[{ text: '🖼 Publish', callback_data: 'img:' + ${idExpr} }, { text: '✏️ Revisi', callback_data: 'rev:' + ${idExpr} }, { text: '🗑 Batal', callback_data: 'del:' + ${idExpr} }]] }`;
+
+// Klik saat masih terkunci (atau klik ganda yang kalah) → cukup dijawab.
+branch('▶ Sibuk', ['busy'], [480, 4700]);
+tg('Telegram: jawab sibuk', 'answerCallbackQuery',
+  '={{ JSON.stringify({ callback_query_id: $json.callbackId, text: $json.note }) }}', [720, 4700], true);
+code('↳ kunci terhenti', new Function("return $('▶ Sibuk').first().json.stale ? $input.all() : [];"), [960, 4700]);
+tg('Telegram: pulihkan kunci', 'editMessageReplyMarkup',
+  `={{ JSON.stringify({ chat_id: $('▶ Sibuk').first().json.chatId, message_id: $('▶ Sibuk').first().json.messageId, reply_markup: $('▶ Sibuk').first().json.draftId ? ${draftButtons("$('▶ Sibuk').first().json.draftId")} : { inline_keyboard: [] } }) }}`,
+  [1200, 4700], true);
+link('▶ Sibuk', 'Telegram: jawab sibuk', '↳ kunci terhenti', 'Telegram: pulihkan kunci');
 
 // ── 2. Balasan sederhana (bantuan / ditolak) ─────────────────────────────
 branch('▶ Balasan', ['reply'], [480, 1500]);
@@ -344,6 +405,7 @@ link('▶ Balasan', 'Telegram: balas');
 filterNode('↳ dari tombol', 'i.json.callbackId', [720, 1380]);
 tg('Telegram: jawab tombol menu', 'answerCallbackQuery', '={{ JSON.stringify({ callback_query_id: $json.callbackId }) }}', [960, 1380], true);
 link('▶ Balasan', '↳ dari tombol', 'Telegram: jawab tombol menu');
+link('Telegram: balas', unlock('Telegram: buka kunci daftar', '▶ Balasan', [960, 1620]));
 
 // ── Fungsi bersama ─────────────────────────────────────────────────────────
 // Langkah 1: minta artikel Indonesia (4 tag).
@@ -548,21 +610,32 @@ dx('Directus: simpan draft', 'POST', '/items/articles', {
 codeX('Susun pratinjau draft', previewMessage,
   { __CTX__: 'Tentukan slug unik', __ROUTE__: 'Mulai draft', __LABEL__: 'Draft siap ditinjau' }, [3360, 0]);
 tg('Telegram: kirim pratinjau', 'sendMessage', sendBody, [3600, 0]);
-// Draft dari roadmap → rencana jadi 📝 draft + tertaut ke artikelnya.
+// Draft dari roadmap (rencana sudah diklaim "draft" di "Directus: klaim rencana") → tautkan ke
+// artikelnya; gagal disimpan → kembalikan ke "rencana". Dijalankan langsung setelah simpan
+// (tidak menunggu pesan Telegram) supaya status rencana tidak menggantung.
 code('Rencana jadi draft?', function () {
   const ctx = $('Mulai draft').first().json;
+  if (!ctx.planId) return [];
   const saved = $('Directus: simpan draft').first().json.data;
-  if (!ctx.planId || !saved || !saved.id) return [];
-  return [{ json: { planId: ctx.planId, article: saved.id } }];
-}, [3840, 0]);
-dx('Directus: rencana → draft', 'PATCH', '/items/article_plans/{{ $json.planId }}', {
-  json: `={{ JSON.stringify({ status: 'draft', article: $json.article }) }}`,
-}, [4080, 0], true);
+  const body = saved && saved.id ? { status: 'draft', article: saved.id } : { status: 'rencana', article: null };
+  return [{ json: { planId: ctx.planId, body } }];
+}, [3360, -160]);
+dx('Directus: status rencana (draft)', 'PATCH', '/items/article_plans/{{ $json.planId }}', {
+  json: '={{ JSON.stringify($json.body) }}',
+}, [3600, -160], true);
+code('Rencana kembali (gagal)?', function () {
+  const ctx = $('Mulai draft').first().json;
+  return ctx.planId ? [{ json: { planId: ctx.planId } }] : [];
+}, [2160, 220]);
+dx('Directus: rencana kembali', 'PATCH', '/items/article_plans/{{ $json.planId }}', {
+  json: `={{ JSON.stringify({ status: 'rencana', article: null }) }}`,
+}, [2400, 220], true);
 link('▶ Draft baru', 'Mulai draft', 'Telegram: sedang menyusun', 'Siapkan prompt ID', 'AI: tulis ID', 'Olah ID');
 link('Olah ID', '✓ ID valid', 'Siapkan prompt EN', 'AI: terjemah EN', 'Gabung draft',
-  'Directus: cek slug', 'Tentukan slug unik', 'Directus: simpan draft', 'Susun pratinjau draft', 'Telegram: kirim pratinjau',
-  'Rencana jadi draft?', 'Directus: rencana → draft');
+  'Directus: cek slug', 'Tentukan slug unik', 'Directus: simpan draft', 'Susun pratinjau draft', 'Telegram: kirim pratinjau');
+link('Directus: simpan draft', 'Rencana jadi draft?', 'Directus: status rencana (draft)');
 link('Olah ID', '✗ ID gagal', 'Telegram: gagal draft');
+link('✗ ID gagal', 'Rencana kembali (gagal)?', 'Directus: rencana kembali');
 
 // ── 4. Revisi (dua langkah) ────────────────────────────────────────────────
 branch('▶ Revisi', ['revise'], [480, 500]);
@@ -597,7 +670,8 @@ tg('Telegram: jawab tombol revisi', 'answerCallbackQuery',
 tg('Telegram: minta catatan', 'sendMessage',
   `={{ JSON.stringify({ chat_id: $('▶ Minta revisi').first().json.chatId, text: '✏️ Balas pesan ini dengan catatan revisi.\\n\\nID draft: ' + $('▶ Minta revisi').first().json.draftId, reply_markup: { force_reply: true, input_field_placeholder: 'Catatan revisi…' } }) }}`,
   [960, 950]);
-link('▶ Minta revisi', 'Telegram: jawab tombol revisi', 'Telegram: minta catatan');
+link('▶ Minta revisi', 'Telegram: jawab tombol revisi', 'Telegram: minta catatan',
+  unlock('Telegram: buka kunci revisi', '▶ Minta revisi', [1200, 950]));
 
 // ── 6. Pilih gambar → publish ──────────────────────────────────────────────
 // Fungsi bersama untuk cabang gambar.
@@ -757,7 +831,7 @@ link('▶ Default kategori', 'Telegram: jawab default', 'Directus: ambil kategor
 
 // 6d. AI buatkan (best-effort; gagal → cover default).
 branch('▶ AI gambar', ['pub_ai'], [480, 1720]);
-tg('Telegram: jawab AI', 'answerCallbackQuery', `={{ JSON.stringify({ callback_query_id: $json.callbackId, text: 'Membuat gambar AI…' }) }}`, [720, 1720], true);
+tg('Telegram: jawab AI', 'answerCallbackQuery', `={{ JSON.stringify({ callback_query_id: $json.callbackId, text: 'Membuat gambar AI… biasanya ±30 detik, paling lama 3 menit.' }) }}`, [720, 1720], true);
 dx('Directus: ambil draft AI', 'GET', `/items/articles/{{ $('▶ AI gambar').first().json.draftId }}`, { query: [{ name: 'fields', value: 'category,title_id,title_en' }] }, [960, 1720], true);
 code('Siapkan prompt gambar', preparePicture, [1200, 1720]);
 img('AI: buat gambar', [1440, 1720]);
@@ -778,7 +852,8 @@ llm('AI: prompt gambar', [1680, 1950], 90000);
 code('Susun pesan prompt', photoPromptMessage, [1920, 1950]);
 tg('Telegram: minta foto', 'sendMessage', sendBody, [2160, 1950]);
 link('▶ Minta foto', 'Telegram: jawab minta foto', 'Telegram: info siapkan prompt', 'Directus: ambil draft foto',
-  'Siapkan prompt foto', 'AI: prompt gambar', 'Susun pesan prompt', 'Telegram: minta foto');
+  'Siapkan prompt foto', 'AI: prompt gambar', 'Susun pesan prompt', 'Telegram: minta foto',
+  unlock('Telegram: buka kunci foto', '▶ Minta foto', [2400, 1950]));
 
 // 6f. Foto diterima → import ke Directus → publish. Gagal → tidak dipublish, tawarkan pilihan lagi.
 branch('▶ Foto cover', ['photo_cover'], [480, 2120]);
@@ -960,7 +1035,10 @@ function planDetail() {
       ? `\n🔗 <a href="${__SITE__}/id/articles/${art.slug}/">lihat di website</a>`
       : `\n🔗 <a href="${__CMS__}/admin/content/articles/${art.id}">buka di CMS</a>`;
   }
+  // Draft tanpa artikel = sedang ditulis, atau penulisannya terhenti → bisa dikembalikan ke antrean.
+  if (p.status === 'draft' && !art) text += '\n\nℹ️ Belum ada artikelnya: sedang ditulis, atau penulisannya terhenti. Kalau sudah lewat beberapa menit tanpa pratinjau, kembalikan ke rencana.';
   const kb = {
+    draft: art ? null : [[{ text: '↩️ Kembalikan ke rencana (prioritas teratas)', callback_data: `rmp:${p.id}` }]],
     rencana: [
       [{ text: '✍️ Tulis sekarang', callback_data: `rmw:${p.id}` }],
       [{ text: '📌 Jadikan prioritas teratas', callback_data: `rmp:${p.id}` }],
@@ -1129,7 +1207,8 @@ dx('Directus: ambil rencana', 'GET', `${PLANS}/{{ $('▶ Detail rencana').first(
 }, [960, 2780], true);
 code('Susun detail rencana', planDetail, [1200, 2780]);
 tg('Telegram: kirim detail', 'sendMessage', sendBody, [1440, 2780]);
-link('▶ Detail rencana', 'Telegram: jawab detail', 'Directus: ambil rencana', 'Susun detail rencana', 'Telegram: kirim detail');
+link('▶ Detail rencana', 'Telegram: jawab detail', 'Directus: ambil rencana', 'Susun detail rencana', 'Telegram: kirim detail',
+  unlock('Telegram: buka kunci daftar (detail)', '▶ Detail rencana', [1680, 2780]));
 
 // 8c. ✍️ Tulis sekarang / /tulis [#id] → pipeline draft (Mulai draft).
 branch('▶ Tulis rencana', ['rm_write'], [480, 2960]);
@@ -1149,9 +1228,31 @@ dx('Directus: pilih rencana', 'GET', PLANS, {
 code('Siapkan draft rencana', planToDraft, [1440, 2960]);
 filterNode('✓ Rencana siap', 'i.json.ok', [1680, 2960]);
 filterNode('✗ Rencana tidak ada', '!i.json.ok', [1680, 3100]);
-tg('Telegram: rencana tidak ada', 'sendMessage', '={{ JSON.stringify({ chat_id: $json.chatId, text: $json.text }) }}', [1920, 3100]);
+tg('Telegram: rencana tidak ada', 'sendMessage', '={{ JSON.stringify({ chat_id: $json.chatId, text: $json.text }) }}', [2400, 3100]);
+// Klaim rencana (rencana → draft) SEBELUM menulis, hanya bila masih "rencana": dua /tulis atau
+// "✍️ Tulis prioritas" beruntun tidak menulis rencana yang sama dua kali. Gagal menulis →
+// statusnya dikembalikan ke "rencana" (lihat "Rencana jadi draft?" & "Rencana kembali (gagal)?").
+dx('Directus: klaim rencana', 'PATCH', PLANS, {
+  json: "={{ JSON.stringify({ query: { filter: { _and: [ { id: { _eq: $json.planId } }, { status: { _eq: 'rencana' } } ] }, limit: -1 }, data: { status: 'draft' } }) }}",
+}, [1920, 2960], true);
+code('Cek klaim', function () {
+  const r = $input.first().json;
+  const p = $('Siapkan draft rencana').first().json;
+  if (Array.isArray(r.data) && r.data.length) return [{ json: p }];
+  const text = r.error
+    ? '⚠️ Gagal menandai rencana di CMS: ' + String(r.error.message || JSON.stringify(r.error)).slice(0, 150)
+    : `⏳ Rencana #${p.planId} sedang atau sudah ditulis. Lihat /roadmap.`;
+  return [{ json: { ok: false, chatId: p.chatId, text } }];
+}, [2160, 2960]);
+filterNode('✓ Klaim berhasil', 'i.json.ok', [2400, 2960]);
+filterNode('✗ Klaim gagal', '!i.json.ok', [2400, 3040]);
 link('▶ Tulis rencana', 'Telegram: jawab tulis', 'Telegram: tutup detail', 'Directus: pilih rencana', 'Siapkan draft rencana');
-link('Siapkan draft rencana', '✓ Rencana siap', 'Mulai draft');
+// Dari tombol daftar roadmap (menu:write, tanpa messageId) → pulihkan tombol daftar lebih dulu
+// (posisi di atas ✓ supaya dijalankan sebelum pipeline draft yang lama).
+link('Siapkan draft rencana', unlock('Telegram: buka kunci daftar (tulis)', '▶ Tulis rencana', [1680, 2860], '!c.messageId'));
+link('Siapkan draft rencana', '✓ Rencana siap', 'Directus: klaim rencana', 'Cek klaim');
+link('Cek klaim', '✓ Klaim berhasil', 'Mulai draft');
+link('Cek klaim', '✗ Klaim gagal', 'Telegram: rencana tidak ada');
 link('Siapkan draft rencana', '✗ Rencana tidak ada', 'Telegram: rencana tidak ada');
 
 // 8d. 📌 Jadikan prioritas (juga mengaktifkan lagi yang dilewati).
