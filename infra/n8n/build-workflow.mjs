@@ -358,6 +358,7 @@ function prepareId() {
       request: {
         model: $env.LLM_MODEL,
         max_tokens: 4000,
+        reasoning_effort: 'none', // tanpa ini deepseek-v4-pro bisa habiskan seluruh max_tokens untuk reasoning → isi kosong
         messages: [
           { role: 'system', content: __SYSTEM_ID__ },
           { role: 'user', content: `Catatan dari tim ERI:\n\n${ctx.notes}\n\n${kw}Mulai LANGSUNG dari <judul>.` },
@@ -375,6 +376,7 @@ function prepareReviseId() {
       request: {
         model: $env.LLM_MODEL,
         max_tokens: 4000,
+        reasoning_effort: 'none', // tanpa ini deepseek-v4-pro bisa habiskan seluruh max_tokens untuk reasoning → isi kosong
         messages: [
           { role: 'system', content: __SYSTEM_ID__ },
           {
@@ -397,6 +399,7 @@ function prepareEn() {
       request: {
         model: $env.LLM_MODEL,
         max_tokens: 4000,
+        reasoning_effort: 'none', // tanpa ini deepseek-v4-pro bisa habiskan seluruh max_tokens untuk reasoning → isi kosong
         messages: [
           { role: 'system', content: __SYSTEM_EN__ },
           { role: 'user', content: `Terjemahkan ke Bahasa Inggris (pertahankan semua tag HTML di dalam isi):\n<judul>${id.judul}</judul>\n<ringkasan>${id.ringkasan}</ringkasan>\n<isi>${id.isi}</isi>` },
@@ -665,6 +668,7 @@ function preparePhotoPrompt() {
       request: {
         model: $env.LLM_MODEL,
         max_tokens: 1500,
+        reasoning_effort: 'none',
         messages: [
           { role: 'system', content: __SYSTEM_IMG__ },
           {
@@ -1029,6 +1033,7 @@ function prepareRoadmapIdeas() {
       request: {
         model: $env.LLM_MODEL,
         max_tokens: 3000,
+        reasoning_effort: 'none',
         messages: [
           { role: 'system', content: __SYSTEM_RM__ },
           {
