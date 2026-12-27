@@ -6,9 +6,9 @@ import { Icon } from '@/components/Icon';
 import { PortfolioCard } from '@/components/PortfolioCard';
 import { CtaBand } from '@/components/CtaBand';
 import { MethodStepper } from '@/components/home/MethodStepper';
-import { Testimonials } from '@/components/home/Testimonials';
 import { Faq } from '@/components/home/Faq';
 import { getSite, getPortfolio, ROUTES, CLIENTS, metaFor, type Locale } from '@/content/site';
+import { SURABAYA_PATH } from '@/content/surabaya';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -21,6 +21,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const site = getSite(locale as Locale);
   const { t, allServices, methodSteps, heroPhoto, stageWord } = site;
   const { featured, ui: pfUi } = getPortfolio(locale as Locale);
+  const id = locale === 'id';
 
   return (
     <>
@@ -40,9 +41,19 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             <div className="mb-6 text-sm font-bold uppercase tracking-wide text-soft">
               {t.hero.eyebrow}
             </div>
-            <h1 className="m-0 mb-6 text-[clamp(40px,5.4vw,64px)] font-extrabold leading-[1.04] tracking-tight">
-              Solutions for a Greener Tomorrow
-            </h1>
+            {id ? (
+              <>
+                {/* H1 memuat kata kunci lokal; slogan tetap tampil sebagai teks biasa. */}
+                <h1 className="m-0 mb-4 text-[clamp(36px,4.8vw,58px)] font-extrabold leading-[1.06] tracking-tight">
+                  Konsultan Lingkungan Sidoarjo, Surabaya &amp; Jawa Timur
+                </h1>
+                <p className="m-0 mb-6 text-xl font-bold text-soft md:text-2xl">Solutions for a Greener Tomorrow</p>
+              </>
+            ) : (
+              <h1 className="m-0 mb-6 text-[clamp(40px,5.4vw,64px)] font-extrabold leading-[1.04] tracking-tight">
+                Solutions for a Greener Tomorrow
+              </h1>
+            )}
             <p className="m-0 mb-9 max-w-[600px] text-lg leading-relaxed text-ondark">{t.hero.sub}</p>
             <div data-cta="hero" className="flex flex-wrap gap-3">
               <Link
@@ -128,6 +139,15 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             </Link>
           ))}
         </div>
+        {id && (
+          <p className="m-0 mt-6 text-[15px] leading-relaxed text-muted">
+            Usaha Anda berlokasi di Surabaya? Lihat layanan{' '}
+            <Link href={SURABAYA_PATH} className="font-bold">
+              konsultan lingkungan Surabaya
+            </Link>{' '}
+            kami, dari penapisan sampai persetujuan terbit.
+          </p>
+        )}
       </Container>
 
       {/* ── Metode ───────────────────────────────────────────── */}
@@ -161,12 +181,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </div>
       </Container>
 
-      {/* ── Testimoni ────────────────────────────────────────── */}
-      <Testimonials
-        eyebrow={t.testi.eyebrow}
-        title={t.testi.title}
-        list={t.testi.list}
-      />
+      {/* ── Testimoni ────────────────────────────────────────────
+          DISEMBUNYIKAN sampai ada testimoni asli klien (isi sekarang masih contoh
+          "Nama Klien"). Jangan mengarang testimoni. Untuk menampilkan lagi:
+          <Testimonials eyebrow={t.testi.eyebrow} title={t.testi.title} list={t.testi.list} /> */}
 
       {/* ── Sektor ───────────────────────────────────────────── */}
       <Container className="pt-28">
@@ -177,7 +195,18 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
             </div>
             <h2 className="m-0 text-3xl font-extrabold tracking-tight md:text-4xl">{t.sectors.title}</h2>
           </div>
-          <p className="m-0 max-w-[560px] text-[15px] leading-relaxed text-muted">{t.sectors.note}</p>
+          <p className="m-0 max-w-[560px] text-[15px] leading-relaxed text-muted">
+            {t.sectors.note}
+            {id && (
+              <>
+                {' '}Kami melayani usaha di Sidoarjo,{' '}
+                <Link href={SURABAYA_PATH} className="font-bold">
+                  Surabaya
+                </Link>
+                , dan Gresik.
+              </>
+            )}
+          </p>
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {t.sectors.list.map((s: { n: string; t: string; img: string }) => (

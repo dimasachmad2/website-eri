@@ -14,6 +14,7 @@ export function HeroBanner({
   img,
   imgAlt = '',
   animate = false,
+  eyebrow,
   children,
 }: {
   title: string;
@@ -22,6 +23,7 @@ export function HeroBanner({
   img: string;
   imgAlt?: string;
   animate?: boolean; // foto zoom perlahan + teks muncul bertahap (CSS saja, tanpa JS)
+  eyebrow?: string; // label kecil di atas H1 (opsional)
   children?: ReactNode;
 }) {
   const up = (delay: number): CSSProperties | undefined =>
@@ -77,6 +79,11 @@ export function HeroBanner({
             </span>
           ))}
         </div>
+        {eyebrow && (
+          <div className="mb-4 text-sm font-bold uppercase tracking-wide text-soft" style={up(0.1)}>
+            {eyebrow}
+          </div>
+        )}
         <h1
           className="m-0 max-w-[760px] text-4xl font-extrabold leading-[1.06] tracking-tight md:text-5xl"
           style={up(0.15)}

@@ -14,6 +14,7 @@ import {
 } from '@/content/site';
 import { getService, getServices, ICONS, SERVICE_SLUGS } from '@/content/services';
 import { getArticles } from '@/lib/articles';
+import { SURABAYA_PATH } from '@/content/surabaya';
 
 type Params = { locale: string; slug: string };
 
@@ -67,6 +68,14 @@ export default async function ServiceDetailPage({ params }: { params: Promise<Pa
     ? `Hello ERI, I would like to consult about ${s.waTopic}.`
     : `Halo ERI, saya ingin konsultasi tentang ${s.waTopic}.`;
   const waHref = `${WHATSAPP}?text=${encodeURIComponent(waText)}`;
+
+  // Kalimat penutup bertautan ke halaman lokal Surabaya (hanya versi Indonesia).
+  const surabayaLink = !en
+    ? ({
+        'ukl-upl-sppl': { before: 'Usaha Anda di Surabaya? Lihat layanan ', anchor: 'jasa konsultan lingkungan di Surabaya', after: ' kami.' },
+        'amdal-delh-dplh': { before: 'Rencana kegiatan Anda di Surabaya? Lihat layanan ', anchor: 'konsultan lingkungan Surabaya', after: ' kami.' },
+      } as Record<string, { before: string; anchor: string; after: string }>)[slug]
+    : undefined;
 
   const others = getServices(l).filter((x) => x.slug !== s.slug);
   const articles = getArticles(l)
@@ -307,6 +316,15 @@ export default async function ServiceDetailPage({ params }: { params: Promise<Pa
             list={s.faq}
           />
         </div>
+        {surabayaLink && (
+          <p data-reveal className="mx-auto mb-0 mt-10 max-w-[920px] text-center text-[15px] leading-relaxed text-muted">
+            {surabayaLink.before}
+            <Link href={SURABAYA_PATH} className="font-bold">
+              {surabayaLink.anchor}
+            </Link>
+            {surabayaLink.after}
+          </p>
+        )}
       </Container>
 
       {/* ── Layanan & artikel terkait ────────────────────────── */}

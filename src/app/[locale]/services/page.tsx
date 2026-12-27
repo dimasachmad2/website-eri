@@ -5,6 +5,7 @@ import { CtaBand } from '@/components/CtaBand';
 import { Link } from '@/i18n/navigation';
 import { getSite, metaFor, ROUTES, type Locale } from '@/content/site';
 import { DOC_LINKS, TECH_LINKS, WWTP_LINKS } from '@/content/services';
+import { SURABAYA_PATH } from '@/content/surabaya';
 
 const PILLS = ['AMDAL', 'UKL-UPL', 'SPPL', 'DELH', 'DPLH'];
 
@@ -27,6 +28,15 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
       <Container className="pt-20">
         <div className="mb-3 text-sm font-bold uppercase tracking-wide text-brand">{svc.docL}</div>
         <h2 className="m-0 mb-3 text-3xl font-extrabold tracking-tight md:text-4xl">{svc.docT}</h2>
+        {locale === 'id' && (
+          <p className="m-0 mb-3 text-base font-semibold">
+            Usaha di Surabaya?{' '}
+            <Link href={SURABAYA_PATH} className="font-bold">
+              Konsultan lingkungan Surabaya
+            </Link>{' '}
+            →
+          </p>
+        )}
         <p className="m-0 mb-9 max-w-[720px] text-base leading-relaxed text-muted">{svc.docNote}</p>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {svc.docs.map((d: { n: string; t: string }, i: number) => {

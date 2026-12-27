@@ -5,6 +5,7 @@ import {
   ADDRESS_LINE1, ADDRESS_LINE2, EMAIL, type Locale,
 } from '@/content/site';
 import { getServices } from '@/content/services';
+import { getSurabaya, SURABAYA_PATH } from '@/content/surabaya';
 
 export function Footer({ locale }: { locale: Locale }) {
   const { t, nav } = getSite(locale);
@@ -40,6 +41,9 @@ export function Footer({ locale }: { locale: Locale }) {
                   {s.short}
                 </Link>
               ))}
+              <Link href={SURABAYA_PATH} className="text-ondark hover:text-white">
+                {getSurabaya(locale).crumb}
+              </Link>
               {/* Prasarana & limbah non-B3 belum punya halaman detail */}
               {(t.footer.svc as string[]).slice(2).map((s) => (
                 <Link key={s} href={ROUTES.services} className="text-ondark hover:text-white">

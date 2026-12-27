@@ -75,7 +75,7 @@ const content = {
   cta: B('Minta Penawaran', 'Request a Quote'),
   ctaBand: B('Mari diskusikan kebutuhan lingkungan perusahaan Anda', "Let's discuss your company's environmental needs"),
   hero: {
-    eyebrow: B('KONSULTAN LINGKUNGAN · SIDOARJO, JAWA TIMUR', 'ENVIRONMENTAL CONSULTANTS · SIDOARJO, EAST JAVA'),
+    eyebrow: B('KONSULTAN LINGKUNGAN · SIDOARJO & SURABAYA', 'ENVIRONMENTAL CONSULTANTS · SIDOARJO, EAST JAVA'),
     sub: B(
       'Konsultasi lingkungan, pengurusan perizinan lingkungan, ANDALALIN, SIPA air tanah, perizinan kesehatan & keamanan pangan, dan jasa konstruksi sistem pengolahan air.',
       'Environmental consulting, environmental permitting, traffic impact analysis (ANDALALIN), groundwater permits (SIPA), health & food safety permits, and water treatment system construction.',
@@ -548,7 +548,7 @@ export function metaFor(locale: Locale, page: PageKey): Metadata {
   let description: string;
 
   if (page === 'home') {
-    const homeTag = locale === 'en' ? 'Environmental Consultant in Sidoarjo & East Java' : 'Konsultan Lingkungan Sidoarjo & Jawa Timur';
+    const homeTag = locale === 'en' ? 'Environmental Consultant in Sidoarjo & East Java' : 'Konsultan Lingkungan Sidoarjo & Surabaya';
     ogTitle = `${homeTag} — ${COMPANY}`;
     title = { absolute: ogTitle };
     description = loc(content.hero.sub, locale, 'hero.sub') as string;
