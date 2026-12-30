@@ -489,7 +489,9 @@ function parseId() {
     const mm = text.match(new RegExp('<' + k + '>([\\s\\S]*?)</' + k + '>', 'i'));
     return mm ? mm[1].trim() : '';
   };
-  const id = { judul: grab('judul'), ringkasan: grab('ringkasan'), kategori: grab('kategori'), isi: grab('isi') };
+  const unent = (v) => { let t = String(v || ''); for (let i = 0; i < 3; i++) { const n = t.replace(/&(#\d+|#x[0-9a-f]+|amp|lt|gt|quot|apos|nbsp);/gi, (_, e) => { const k = e.toLowerCase(); if (k[0] === '#') return String.fromCodePoint(k[1] === 'x' ? parseInt(k.slice(2), 16) : parseInt(k.slice(1), 10)); return { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' }[k]; }); if (n === t) break; t = n; } return t.trim(); };
+  // Judul/ringkasan/kategori = teks biasa: AI kadang menulis &amp; → kembalikan jadi &.
+  const id = { judul: unent(grab('judul')), ringkasan: unent(grab('ringkasan')), kategori: unent(grab('kategori')), isi: grab('isi') };
   const missing = ['judul', 'ringkasan', 'isi'].filter((k) => !id[k]); // kategori opsional → fallback Lainnya
   if (missing.length) {
     if (choice.finish_reason === 'length') return fail('Artikel terlalu panjang sehingga terpotong. Coba persempit topiknya.');
@@ -514,7 +516,8 @@ function combineEn() {
       const mm = text.match(new RegExp('<' + k + '>([\\s\\S]*?)</' + k + '>', 'i'));
       return mm ? mm[1].trim() : '';
     };
-    en = { judul: grab('judul'), ringkasan: grab('ringkasan'), isi: grab('isi') };
+    const unent = (v) => { let t = String(v || ''); for (let i = 0; i < 3; i++) { const n = t.replace(/&(#\d+|#x[0-9a-f]+|amp|lt|gt|quot|apos|nbsp);/gi, (_, e) => { const k = e.toLowerCase(); if (k[0] === '#') return String.fromCodePoint(k[1] === 'x' ? parseInt(k.slice(2), 16) : parseInt(k.slice(1), 10)); return { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' }[k]; }); if (n === t) break; t = n; } return t.trim(); };
+    en = { judul: unent(grab('judul')), ringkasan: unent(grab('ringkasan')), isi: grab('isi') };
   }
   const keepSlug = __KEEPSLUG__;
   const slug = keepSlug || String(id.judul || 'artikel')
@@ -1137,7 +1140,8 @@ function parseRoadmapIdeas() {
   const m = choice.message || {};
   let text = Array.isArray(m.content) ? m.content.map((p) => (typeof p === 'string' ? p : p.text || '')).join('') : String(m.content || '');
   if (!text.trim() && m.reasoning_content) text = String(m.reasoning_content);
-  const clean = (s) => String(s || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  const unent = (v) => { let t = String(v || ''); for (let i = 0; i < 3; i++) { const n = t.replace(/&(#\d+|#x[0-9a-f]+|amp|lt|gt|quot|apos|nbsp);/gi, (_, e) => { const k = e.toLowerCase(); if (k[0] === '#') return String.fromCodePoint(k[1] === 'x' ? parseInt(k.slice(2), 16) : parseInt(k.slice(1), 10)); return { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' }[k]; }); if (n === t) break; t = n; } return t.trim(); };
+  const clean = (s) => unent(String(s || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' '));
   const grab = (b, k) => { const mm = b.match(new RegExp('<' + k + '>([\\s\\S]*?)</' + k + '>', 'i')); return mm ? clean(mm[1]) : ''; };
   const seen = new Set(existing.map((p) => String(p.title || '').toLowerCase().trim()));
   const ideas = [];
